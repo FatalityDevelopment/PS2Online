@@ -4,12 +4,13 @@
 
 use std::{pin::Pin, sync::Arc};
 
-use ps2_dev9::{CaptureDirection, CaptureFilter, DirectionFilter, Protocol, dissect};
 use ps2_online::{Entry, Online as Servers, ServerStatus};
 use tokio_stream::{Stream, StreamExt, wrappers::BroadcastStream};
 use tonic::{Request, Response, Status};
 
 use crate::{
+    capture::{CaptureDirection, CaptureFilter, DirectionFilter, Protocol},
+    dissect::dissect,
     frames::{Recorder, SERVER_MAC},
     proto::{self, Empty, network_server::Network, online_server::Online},
 };

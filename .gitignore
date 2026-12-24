@@ -1,0 +1,5 @@
+target/
+bin/
+*.log
+.vs/
+.claude/settings.local.json

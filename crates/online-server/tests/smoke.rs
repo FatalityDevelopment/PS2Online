@@ -185,8 +185,10 @@ fn a_port_in_use_stops_it_with_one_line() {
     let status = program.0.wait().unwrap();
     let stderr = program.stderr();
     assert!(!status.success());
-    let last = stderr.lines().last().unwrap_or_default();
-    assert!(last.starts_with("ps2-online: MLS: cannot listen on"), "{stderr}");
+    // The log is printed by a thread of its own: its last lines may come after this one.
+    let why: Vec<&str> = stderr.lines().filter(|l| l.starts_with("ps2-online: ")).collect();
+    assert_eq!(why.len(), 1, "{stderr}");
+    assert!(why[0].starts_with("ps2-online: MLS: cannot listen on"), "{stderr}");
     assert!(!port_file.exists());
     drop(taken);
     let _ = std::fs::remove_dir_all(&dir);

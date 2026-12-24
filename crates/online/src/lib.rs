@@ -7,8 +7,8 @@
 //! [`Online::start`] runs them on a small Tokio runtime of their own. In
 //! [`Mode::Standalone`] they listen on their usual ports for consoles on
 //! the network. In [`Mode::Emulator`] every server listens on a free
-//! loopback port and [`Online::services`] tells a NAT gateway (`ps2-net`)
-//! which names to answer and which ports lead where (the tests use it).
+//! loopback port and [`Online::services`] tells a NAT gateway which
+//! names to answer and which ports lead where (the tests use it).
 //! A [`Tap`] given to [`Online::start_tapped`] sees every payload.
 //!
 //! Every server writes to one [`Log`] (the "PS2 Online" output channel)
@@ -23,6 +23,7 @@ pub mod log;
 mod medius;
 mod nat;
 mod patch;
+mod services;
 pub mod status;
 mod svo;
 #[cfg(test)]
@@ -40,6 +41,7 @@ use tokio::{net::TcpListener, runtime::Runtime};
 
 pub use config::{Config, Mode};
 pub use log::{Entry, Level, Log};
+pub use services::Services;
 pub use status::{Activity, Probe, ServerStatus, State};
 pub use traffic::Tap;
 
@@ -459,7 +461,7 @@ impl Online {
     /// these servers: the DNAS and Medius names it answers with
     /// `gateway`, and the gateway ports that lead to each server's
     /// loopback port.
-    pub fn services(&self, gateway: Ipv4Addr) -> ps2_net::Services {
+    pub fn services(&self, gateway: Ipv4Addr) -> Services {
         let mut services = name_rules(&self.shared, gateway);
         // The debug API is for this machine's scripts, not the console.
         for probe in self.probes.iter().filter(|p| p.name != debug_api::NAME) {
@@ -485,8 +487,8 @@ impl Drop for Online {
 /// `*.pdonline.scea.com` (SOCOM II, which also serves the patch) and
 /// `*.online.scea.com` (later games: SOCOM CA asks for
 /// `socomca.ps2.online.scea.com`).
-fn name_rules(shared: &Shared, server: Ipv4Addr) -> ps2_net::Services {
-    let mut services = ps2_net::Services::default();
+fn name_rules(shared: &Shared, server: Ipv4Addr) -> Services {
+    let mut services = Services::default();
     let config = &shared.config;
     for mapping in &config.dns_mappings {
         if let Ok(address) = mapping.address.trim().parse() {

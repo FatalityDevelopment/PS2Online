@@ -10,7 +10,9 @@
 //! so Code Designer Studio drives it as it drives the emulator. The
 //! program stops on Ctrl+C or when its standard input closes.
 
+pub mod capture;
 mod control;
+pub mod dissect;
 mod frames;
 
 use std::{

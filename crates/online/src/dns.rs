@@ -11,7 +11,7 @@ use std::{
 
 use tokio::{net::UdpSocket, time::timeout};
 
-use crate::{Shared, status::Probe, traffic::Direction};
+use crate::{Services, Shared, status::Probe, traffic::Direction};
 
 const NAME: &str = "DNS";
 const UPSTREAM: &str = "8.8.8.8:53";
@@ -77,7 +77,7 @@ pub(crate) async fn serve(
     socket: UdpSocket,
     shared: Arc<Shared>,
     probe: Arc<Probe>,
-    rules: ps2_net::Services,
+    rules: Services,
 ) {
     let socket = Arc::new(socket);
     let rules = Arc::new(rules);
@@ -101,7 +101,7 @@ async fn respond(
     query: &[u8],
     shared: &Shared,
     probe: &Probe,
-    rules: &ps2_net::Services,
+    rules: &Services,
 ) {
     let Some((name, kind, end)) = question(query) else { return };
     probe.request();
