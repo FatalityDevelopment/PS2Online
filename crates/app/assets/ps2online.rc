@@ -1,0 +1,2 @@
+// The program's icon, for Explorer and the taskbar. GPUI gives its windows the icon numbered 1.
+1 ICON "ps2online.ico"
