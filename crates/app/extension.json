@@ -1,0 +1,591 @@
+{
+  "id": "ps2-online",
+  "name": "PS2 Online",
+  "version": "0.1.0",
+  "publisher": "Code Designer",
+  "description": "The private online servers of SOCOM II and the other Medius games, on this PC: start and stop them, see their state and who is online, and set them up.",
+  "feature": "ps2-online",
+  "contributes": {
+    "configuration": {
+      "title": "PS2 Online",
+      "properties": {
+        "ps2Online.serverPath": {
+          "type": "string",
+          "default": "",
+          "path": "file",
+          "order": 0,
+          "common": true,
+          "description": "The PS2 online server program (ps2-online.exe) to start. Empty: the one beside PS2Online, or beside Ps2Emulator (Ps2Emulator: Path) in Code Designer Studio."
+        },
+        "ps2Online.serverIp": {
+          "type": "string",
+          "default": "",
+          "order": 0,
+          "description": "The address DNS answers with and Medius hands out: where consoles and emulators reach these servers. Empty: this machine's LAN address. When only Ps2Emulator on this machine plays, 192.0.2.1 (its network's gateway, which leads to this server) also works; never 127.0.0.1, which a PS2 takes for itself."
+        },
+        "ps2Online.bindAddress": {
+          "type": "string",
+          "default": "",
+          "order": 0,
+          "description": "The address every server listens on. Empty: all of this machine's addresses (0.0.0.0). Set 127.0.0.1 when another program's connection already holds a Medius port on the LAN address (the server then stops with \"cannot listen\")."
+        },
+        "ps2Online.dnasCertificates": {
+          "type": "string",
+          "default": "",
+          "path": "folder",
+          "order": 1,
+          "description": "The folder with the DNAS gateway's TLS certificates: cert-us.pem / cert-eu.pem / cert-jp.pem, each with its -key.pem, and ca-cert.pem (Code Designer's multiplayer server keeps them in CodeDesigner.Ps2.Multiplayer\\Certificates). Without them DNAS does not start."
+        },
+        "ps2Online.dnasPackets": {
+          "type": "string",
+          "default": "",
+          "path": "folder",
+          "order": 2,
+          "description": "The captured DNAS packets each game's signed ticket is taken from, laid out as <region>/packets/<lookup>_<operation> (Code Designer's CodeDesigner.Ps2.Multiplayer\\Data). A game whose ticket is not cached or captured fails DNAS."
+        },
+        "ps2Online.dnasRegion": {
+          "type": "string",
+          "enum": [
+            "us-gw",
+            "eu-gw",
+            "gai-gw"
+          ],
+          "default": "us-gw",
+          "order": 3,
+          "description": "Which certificate DNAS presents (us-gw: cert-us, eu-gw: cert-eu, gai-gw: cert-jp), and the packet region searched first for a ticket."
+        },
+        "ps2Online.externalDnasServer": {
+          "type": "string",
+          "default": "",
+          "order": 4,
+          "description": "Send DNAS to another server (an IP address or host name) instead of running it here. Empty: DNAS runs here."
+        },
+        "ps2Online.dataDirectory": {
+          "type": "string",
+          "default": "",
+          "path": "folder",
+          "order": 5,
+          "description": "Where accounts, clans, stats and DNAS tickets are kept (server-data.json, bans.json, dnas/RSA). Code Designer's multiplayer server kept its own next to its program (bin\\Debug\\net8.0\\Data): copy its server-data.json in and its accounts carry over. Empty: %LOCALAPPDATA%\\Ps2Emulator\\online."
+        },
+        "ps2Online.logLevel": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warning",
+            "error"
+          ],
+          "default": "info",
+          "order": 6,
+          "description": "How much the PS2 Online output channel shows: debug adds every message's bytes."
+        },
+        "ps2Online.universeName": {
+          "type": "string",
+          "default": "",
+          "order": 10,
+          "description": "The universe's name on the game's universe screen. Empty: Ps2Emulator."
+        },
+        "ps2Online.universeDescription": {
+          "type": "string",
+          "default": "",
+          "order": 11,
+          "description": "The universe's description beside its name."
+        },
+        "ps2Online.universeNews": {
+          "type": "string",
+          "default": "",
+          "order": 12,
+          "description": "News shown at universe select, before logging in."
+        },
+        "ps2Online.serverNews": {
+          "type": "string",
+          "default": "",
+          "order": 13,
+          "description": "The lobby's SERVER NEWS panel, after logging in. \\r\\n breaks a line."
+        },
+        "ps2Online.announcements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "order": 14,
+          "description": "More news items, each its own entry after the server news."
+        },
+        "ps2Online.eulaText": {
+          "type": "string",
+          "default": "",
+          "order": 15,
+          "description": "The usage policy players agree to on entering the lobby."
+        },
+        "ps2Online.applicationName": {
+          "type": "string",
+          "default": "SOCOM II",
+          "order": 16,
+          "description": "The game's name in find-player and room searches."
+        },
+        "ps2Online.autoCreateAccounts": {
+          "type": "boolean",
+          "default": true,
+          "order": 20,
+          "description": "Create an account the first time a name logs in. Off: only registered accounts log in."
+        },
+        "ps2Online.allowedAppIds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [],
+          "order": 21,
+          "description": "The AppIds allowed to connect (SOCOM II NTSC-U reports 10472); empty accepts any. A console refused is logged with its AppId."
+        },
+        "ps2Online.briefingRooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "NEW ROOM"
+              },
+              "worldId": {
+                "type": "number",
+                "title": "World",
+                "hex": true,
+                "description": "The room's Medius world ID (also its channel ID)"
+              },
+              "maxPlayers": {
+                "type": "number",
+                "title": "Max players",
+                "default": 256
+              },
+              "securityLevel": {
+                "type": "number",
+                "title": "Security",
+                "description": "0 on every retail room"
+              },
+              "genericField": {
+                "type": "number",
+                "title": "Rank / order",
+                "hex": true,
+                "digits": 8,
+                "description": "Byte 0: rank mask (1 Ensign, 2 Lieutenant, 4 Lt Commander, 8 Captain; 0 open to all). Byte 3: display order"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password",
+                "description": "JoinChannel must present it; empty for none"
+              }
+            }
+          },
+          "default": [
+            {
+              "name": "ENSIGNS ONLY",
+              "worldId": 64,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 1048577,
+              "password": ""
+            },
+            {
+              "name": "LIEUTENANTS ONLY",
+              "worldId": 65,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 33554434,
+              "password": ""
+            },
+            {
+              "name": "LT COMMANDERS ONLY",
+              "worldId": 66,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 50331652,
+              "password": ""
+            },
+            {
+              "name": "CAPTAINS ONLY",
+              "worldId": 67,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 67108872,
+              "password": ""
+            },
+            {
+              "name": "US EAST",
+              "worldId": 68,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 83886080,
+              "password": ""
+            },
+            {
+              "name": "US CENTRAL",
+              "worldId": 69,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 100663296,
+              "password": ""
+            },
+            {
+              "name": "US WEST",
+              "worldId": 70,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 117440512,
+              "password": ""
+            },
+            {
+              "name": "CANADA EAST",
+              "worldId": 71,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 134217728,
+              "password": ""
+            },
+            {
+              "name": "CANADA WEST",
+              "worldId": 72,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 150994944,
+              "password": ""
+            },
+            {
+              "name": "CLAN GAMES",
+              "worldId": 73,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 167772160,
+              "password": ""
+            },
+            {
+              "name": "E-SEALs",
+              "worldId": 74,
+              "maxPlayers": 256,
+              "securityLevel": 0,
+              "genericField": 184549376,
+              "password": ""
+            }
+          ],
+          "order": 22,
+          "description": "The BRIEFING screen's rooms (the default is the 11 retail rooms). Rank / order: byte 0 is a rank mask (1 Ensign, 2 Lieutenant, 4 Lt Commander, 8 Captain; 0 open to all), byte 3 the display order."
+        },
+        "ps2Online.briefingRoomSortOrder": {
+          "type": "string",
+          "enum": [
+            "Manual",
+            "Alphabetical"
+          ],
+          "default": "Manual",
+          "order": 23,
+          "description": "The rooms in the order written, or by name."
+        },
+        "ps2Online.defaultGames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "New Game"
+              },
+              "maps": {
+                "type": "numbers",
+                "title": "Maps",
+                "hex": true,
+                "description": "Map IDs in rotation order; the first is the game's level"
+              }
+            }
+          },
+          "default": [
+            {
+              "name": "Breach Medley",
+              "maps": [
+                61,
+                62,
+                73
+              ]
+            },
+            {
+              "name": "Demolition Medley",
+              "maps": [
+                72,
+                83,
+                7,
+                9
+              ]
+            },
+            {
+              "name": "Escort Medley",
+              "maps": [
+                52,
+                53,
+                82
+              ]
+            },
+            {
+              "name": "Extraction Medley",
+              "maps": [
+                6,
+                10,
+                11,
+                71
+              ]
+            },
+            {
+              "name": "Suppression Medley",
+              "maps": [
+                2,
+                5,
+                8,
+                51
+              ]
+            },
+            {
+              "name": "Vigilance",
+              "maps": [
+                51
+              ]
+            },
+            {
+              "name": "The Mixer",
+              "maps": [
+                52
+              ]
+            },
+            {
+              "name": "Foxhunt",
+              "maps": [
+                53
+              ]
+            },
+            {
+              "name": "Sujo",
+              "maps": [
+                61
+              ]
+            },
+            {
+              "name": "Enowapi",
+              "maps": [
+                62
+              ]
+            },
+            {
+              "name": "Shadow Falls",
+              "maps": [
+                64
+              ]
+            },
+            {
+              "name": "Fish Hook",
+              "maps": [
+                71
+              ]
+            },
+            {
+              "name": "Crossroads",
+              "maps": [
+                72
+              ]
+            },
+            {
+              "name": "Sandstorm",
+              "maps": [
+                73
+              ]
+            },
+            {
+              "name": "Chain Reaction",
+              "maps": [
+                81
+              ]
+            },
+            {
+              "name": "Guidance",
+              "maps": [
+                82
+              ]
+            },
+            {
+              "name": "Requiem",
+              "maps": [
+                83
+              ]
+            },
+            {
+              "name": "Blizzard",
+              "maps": [
+                1
+              ]
+            },
+            {
+              "name": "Frostfire",
+              "maps": [
+                2
+              ]
+            },
+            {
+              "name": "Abandoned",
+              "maps": [
+                5
+              ]
+            },
+            {
+              "name": "The Ruins",
+              "maps": [
+                12
+              ]
+            },
+            {
+              "name": "Desert Glory",
+              "maps": [
+                6
+              ]
+            },
+            {
+              "name": "Night Stalker",
+              "maps": [
+                7
+              ]
+            },
+            {
+              "name": "Rat's Nest",
+              "maps": [
+                8
+              ]
+            },
+            {
+              "name": "Bitter Jungle",
+              "maps": [
+                9
+              ]
+            },
+            {
+              "name": "Blood Lake",
+              "maps": [
+                10
+              ]
+            },
+            {
+              "name": "Death Trap",
+              "maps": [
+                11
+              ]
+            }
+          ],
+          "order": 24,
+          "description": "The permanent games listed in every room: [{\"name\", \"maps\": [map IDs in rotation order]}]. The default is the 27 retail ones."
+        },
+        "ps2Online.communityRetailReplies": {
+          "type": "boolean",
+          "default": false,
+          "order": 25,
+          "description": "Answer the community connection's VersionServer, SetGameListFilter and PlayerInfo as the retail server did (rooms always get them)."
+        },
+        "ps2Online.dmePlayerNotifications": {
+          "type": "boolean",
+          "default": false,
+          "order": 26,
+          "description": "Tell a game's players when others join or leave (SERVER_CONNECT_NOTIFY). Not yet confirmed on hardware."
+        },
+        "ps2Online.universePatchVersion": {
+          "type": "string",
+          "default": "r0004",
+          "order": 30,
+          "description": "The patch level announced to consoles; one at another level downloads APACHE00.ZDB. Empty: no patch check."
+        },
+        "ps2Online.patchFile": {
+          "type": "string",
+          "default": "",
+          "path": "file",
+          "order": 31,
+          "description": "The APACHE00.ZDB unpatched consoles download. Empty: <data folder>\\patch\\APACHE00.ZDB."
+        },
+        "ps2Online.svoPatchFile": {
+          "type": "string",
+          "default": "",
+          "path": "file",
+          "order": 31,
+          "description": "SOCOM: Combined Assault's update (TRIDENT0.ZDB), offered on its online community's Patch Download page. Empty: <data folder>\\patch\\TRIDENT0.ZDB."
+        },
+        "ps2Online.universePatchUrl": {
+          "type": "string",
+          "default": "http://192.0.2.1:80/_socom2-prod/currentpatch/",
+          "order": 32,
+          "description": "The http:// folder URL consoles download APACHE00.ZDB from (it ends in /). The default is the emulator's own patch server behind its network gateway (192.0.2.1); empty means the same."
+        },
+        "ps2Online.lobbyPokeStreamFile": {
+          "type": "string",
+          "default": "",
+          "path": "file",
+          "order": 33,
+          "description": "A captured SERVER_MEMORY_POKE stream (the retail online-code download) replayed to each console that reaches the lobby."
+        },
+        "ps2Online.injections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "On",
+                "default": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "file": {
+                "type": "string",
+                "title": "File (.bin)"
+              },
+              "loadAddress": {
+                "type": "string",
+                "title": "Load address",
+                "description": "EE address, 0x… or decimal"
+              },
+              "hookAddress": {
+                "type": "string",
+                "title": "Hook address",
+                "description": "Where a J to the entry point is written; empty for none"
+              },
+              "entryPoint": {
+                "type": "string",
+                "title": "Entry point",
+                "description": "Where the hook jumps; empty: the load address"
+              },
+              "chunkSize": {
+                "type": "number",
+                "title": "Chunk",
+                "default": 512,
+                "description": "Bytes per SERVER_MEMORY_POKE"
+              }
+            }
+          },
+          "default": [],
+          "order": 34,
+          "description": "Binaries pushed into the console at the lobby: [{\"name\", \"file\", \"loadAddress\", \"hookAddress\", \"entryPoint\", \"chunkSize\"}]."
+        },
+        "ps2Online.debugApiEnabled": {
+          "type": "boolean",
+          "default": true,
+          "order": 40,
+          "common": true,
+          "description": "Serve the debug API on 127.0.0.1 for the Debug page's scripts: lobby clients and their memory, briefing rooms, virtual players, lobby chat and fake game clients, as Code Designer's multiplayer server served them (Mods\\SOCOM2\\bots\\socom_bots.py, Mods\\server\\socom_server.py)."
+        },
+        "ps2Online.debugApiPort": {
+          "type": "integer",
+          "default": 10090,
+          "minimum": 1,
+          "maximum": 65535,
+          "order": 41,
+          "description": "The debug API's port. The scripts call 10090 (or what this is set to, when Studio's settings are on the same machine)."
+        }
+      }
+    }
+  }
+}

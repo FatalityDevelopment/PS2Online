@@ -42,7 +42,7 @@ use tokio::{net::TcpListener, runtime::Runtime};
 pub use config::{Config, Mode};
 pub use log::{Entry, Level, Log};
 pub use services::Services;
-pub use status::{Activity, Probe, ServerStatus, State};
+pub use status::{Activity, Player, Probe, ServerStatus, State};
 pub use traffic::Tap;
 
 /// What every server shares.
@@ -396,6 +396,11 @@ impl Online {
     /// Who is online and what is being played.
     pub fn activity(&self) -> Activity {
         activity(&self.shared)
+    }
+
+    /// Who is logged in to the lobby, by name.
+    pub fn players(&self) -> Vec<Player> {
+        self.shared.store.lock().players()
     }
 
     /// The address consoles are told to use.

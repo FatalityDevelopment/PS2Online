@@ -3,6 +3,7 @@
 //! login sessions and who is online. Bans come from `bans.json`, re-read
 //! when it changes.
 
+use crate::Player;
 use std::{
     collections::{BTreeMap, HashMap},
     fs,
@@ -324,6 +325,28 @@ pub(crate) struct Data {
 }
 
 impl Data {
+    /// Who is logged in to the lobby and where, by name.
+    pub(crate) fn players(&self) -> Vec<Player> {
+        let mut players: Vec<Player> = self
+            .presence
+            .iter()
+            .filter_map(|(id, presence)| {
+                let in_game = presence.status == IN_GAME_WORLD;
+                Some(Player {
+                    name: self.accounts.get(id)?.account_name.clone(),
+                    place: if in_game {
+                        presence.game_name.split("$~").next().unwrap_or_default().to_owned()
+                    } else {
+                        presence.lobby_name.clone()
+                    },
+                    in_game,
+                })
+            })
+            .collect();
+        players.sort();
+        players
+    }
+
     pub(crate) fn account_by_name(&self, name: &str) -> Option<&Account> {
         self.accounts.values().find(|a| a.account_name.eq_ignore_ascii_case(name))
     }
@@ -755,6 +778,25 @@ mod tests {
         drop(data);
         assert_eq!(store.lock().create_account("New", String::new()).account_id, 9);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn players_are_listed_by_name_with_where_they_are() {
+        let store = Store::open(None).unwrap();
+        let mut data = store.lock();
+        let player = data.create_account("zulu", String::new()).account_id;
+        let host = data.create_account("alpha", String::new()).account_id;
+        data.create_account("offline", String::new());
+        data.connected(player, 1, "US EAST");
+        data.connected(host, 1, "US EAST");
+        let presence = data.presence.get_mut(&host).unwrap();
+        (presence.status, presence.game_name) = (IN_GAME_WORLD, "Night$~x$~y".into());
+        let at = |name: &str, place: &str, in_game| Player {
+            name: name.into(),
+            place: place.into(),
+            in_game,
+        };
+        assert_eq!(data.players(), [at("alpha", "Night", true), at("zulu", "US EAST", false)]);
     }
 
     #[test]

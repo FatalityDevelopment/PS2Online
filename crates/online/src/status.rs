@@ -213,3 +213,15 @@ pub struct Activity {
     /// DNAS logins completed since the servers started.
     pub dnas_logins: u32,
 }
+
+/// A player logged in to the lobby.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Player {
+    /// The account's name.
+    pub name: String,
+    /// The game they are in, else their lobby or briefing room; empty when
+    /// neither.
+    pub place: String,
+    /// Whether `place` is a game.
+    pub in_game: bool,
+}
