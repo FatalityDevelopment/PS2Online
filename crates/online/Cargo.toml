@@ -6,9 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [dependencies]
-ps2-net = { path = "../net" }
 des = "0.9"
 getrandom = "0.4"
 md-5 = "0.11"

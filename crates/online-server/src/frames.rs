@@ -19,8 +19,9 @@ use std::{
     time::SystemTime,
 };
 
-use ps2_dev9::{Capture, CaptureDirection};
 use ps2_online::traffic::{Direction, Event, Flow, Tap, Transport};
+
+use crate::capture::{Capture, CaptureDirection};
 
 /// The MAC address the frames give every server.
 pub(crate) const SERVER_MAC: [u8; 6] = [0x02, 0x50, 0x53, 0x32, 0x00, 0x01];
@@ -308,7 +309,10 @@ impl Tap for Recorder {
 
 #[cfg(test)]
 mod tests {
-    use ps2_dev9::{CapturedPacket, DirectionFilter, dissect};
+    use crate::{
+        capture::{CapturedPacket, DirectionFilter},
+        dissect::dissect,
+    };
 
     use super::*;
 
