@@ -47,6 +47,10 @@ fn server(status: ServerStatus) -> proto::OnlineServer {
     }
 }
 
+fn player(player: ps2_online::Player) -> proto::OnlinePlayer {
+    proto::OnlinePlayer { name: player.name, place: player.place, in_game: player.in_game }
+}
+
 fn line(entry: Entry) -> proto::OnlineLogLine {
     proto::OnlineLogLine {
         time_ms: entry.time_ms,
@@ -71,6 +75,7 @@ impl Online for Control {
                 players_in_games: activity.players_in_games,
                 dnas_logins: activity.dnas_logins,
             }),
+            players: self.servers.players().into_iter().map(player).collect(),
         }))
     }
 

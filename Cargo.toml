@@ -25,3 +25,12 @@ semicolon_if_nothing_returned = "warn"
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Debug builds: dependencies optimised (GPUI, the app's UI framework, is slow unoptimised), the crates here not.
+[profile.dev]
+opt-level = 0
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false

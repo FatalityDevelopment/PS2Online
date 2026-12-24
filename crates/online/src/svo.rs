@@ -677,29 +677,20 @@ fn home(shared: &Shared, base: &str) -> String {
 
 /// Who is online and where: in a briefing room, or in a game.
 fn players_online(shared: &Shared, base: &str) -> String {
-    let rows: Vec<Vec<String>> = {
-        let data = shared.store.lock();
-        let mut rows: Vec<Vec<String>> = data
-            .presence
-            .iter()
-            .filter_map(|(id, presence)| {
-                let name = data.accounts.get(id)?.account_name.clone();
-                let (status, place) = if presence.status == crate::medius::store::IN_GAME_WORLD {
-                    (
-                        "In game",
-                        presence.game_name.split("$~").next().unwrap_or_default().to_owned(),
-                    )
-                } else if presence.lobby_name.is_empty() {
-                    ("Online", String::new())
-                } else {
-                    ("In lobby", presence.lobby_name.clone())
-                };
-                Some(vec![name, status.to_owned(), place])
-            })
-            .collect();
-        rows.sort();
-        rows
-    };
+    let rows: Vec<Vec<String>> = shared
+        .store
+        .lock()
+        .players()
+        .into_iter()
+        .map(|p| {
+            let status = match (p.in_game, p.place.is_empty()) {
+                (true, _) => "In game",
+                (false, true) => "Online",
+                (false, false) => "In lobby",
+            };
+            vec![p.name, status.to_owned(), p.place]
+        })
+        .collect();
     grid_page(
         shared,
         base,

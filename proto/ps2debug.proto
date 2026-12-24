@@ -155,12 +155,21 @@ message OnlineActivity {
   uint32 dnas_logins = 5;
 }
 
+message OnlinePlayer {
+  string name = 1;
+  // The game they are in, else the lobby or briefing room; empty when neither.
+  string place = 2;
+  bool in_game = 3;
+}
+
 message OnlineStatus {
   bool running = 1;
   // The address consoles are told to use.
   string server_ip = 2;
   repeated OnlineServer servers = 3;
   OnlineActivity activity = 4;
+  // Who is logged in to the lobby, by name.
+  repeated OnlinePlayer players = 5;
 }
 
 message OnlineLogRequest {
