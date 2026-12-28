@@ -1,10 +1,40 @@
-# PS2Online
+<p align="center">
+  <a href="https://github.com/FatalityDevelopment/CodeDesignerStudio"><img src="https://raw.githubusercontent.com/FatalityDevelopment/CodeDesignerStudio/main/docs/images/online-servers.webp" alt="SOCOM II logged in to a PS2Online server, with the servers' page beside it" width="900"></a>
+</p>
+
+<h1 align="center">PS2Online</h1>
+
+<p align="center">
+  Play PlayStation 2 games online again, on servers of your own.
+</p>
+
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#using-it">Using it</a> ·
+  <a href="#the-code">The code</a> ·
+  <a href="https://github.com/FatalityDevelopment/CodeDesignerStudio">Code Designer Studio</a>
+</p>
+
+*SOCOM II online on the left, the servers on the right, here in a tab of Code Designer Studio.*
 
 Private online servers for PlayStation 2 games, in one program: DNS, the DNAS gateway, the patch server and the Medius
 servers (MUIS, MAS, MLS, NAT, DME). SOCOM: U.S. Navy SEALs, SOCOM II and SOCOM: Combined Assault play online on them, from
 real consoles on the network and from emulators.
 
 No game files or console dumps are in this repository.
+
+## Get started
+
+You need Windows and [Rust](https://rustup.rs).
+
+```powershell
+git clone https://github.com/FatalityDevelopment/PS2Online
+cd PS2Online
+cargo build --release
+```
+
+Start `target\release\PS2Online.exe`, press start, and lead your console or emulator to this PC as described below. It is
+also built into [Code Designer Studio](https://github.com/FatalityDevelopment/CodeDesignerStudio).
 
 ## Using it
 
@@ -27,6 +57,12 @@ option. Accounts and rankings are kept in `%LOCALAPPDATA%`, unless the settings 
 
 One copy of the servers runs on a PC at a time: a second one finds the ports taken and says so.
 
+## See what the game says
+
+In Code Designer Studio, the Packet Viewer decodes the traffic between the game and the servers.
+
+![The Packet Viewer decoding the game's traffic](https://raw.githubusercontent.com/FatalityDevelopment/CodeDesignerStudio/main/docs/images/packets.webp)
+
 ## The code
 
 - `crates/online`: the servers, their settings, accounts and log. Tests play a client against them on free ports.
@@ -43,3 +79,7 @@ cargo fmt --all --check; cargo clippy --workspace --all-targets -- -D warnings; 
 
 GitHub runs the checks on every pull request. The servers' history before this repository is Ps2Emulator's, whose
 `crates/online` and `crates/online-server` they were.
+
+## Licence
+
+GPL-3.0, see [LICENSE](LICENSE). The games shown belong to their owners.
